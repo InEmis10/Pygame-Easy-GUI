@@ -54,3 +54,32 @@ class Signal:
 
     def __call__(self, Callback):
         return self.Connect(Callback)
+
+
+class LazySignal:
+    """Déclare un signal créé seulement au premier accès (économise la mémoire des signaux jamais utilisés).
+
+        class MonBouton(GuiObject):
+            Clicked = LazySignal()      # au lieu de self.Clicked = Signal() dans __init__
+
+    S'utilise ensuite comme un attribut normal : Bouton.Clicked.Connect(...).
+    Pour le déclencher depuis la lib sans le créer inutilement : FireLazy(Bouton, "Clicked", ...).
+    """
+    __slots__ = ("Name",)
+
+    def __set_name__(self, Owner, Name):
+        self.Name = Name
+
+    def __get__(self, Obj, Owner=None):
+        if Obj is None:
+            return self
+        Created = Signal()
+        Obj.__dict__[self.Name] = Created   # les accès suivants trouvent directement l'instance
+        return Created
+
+
+def FireLazy(Obj, Name : str, *args, **kwargs):
+    """Déclenche le signal Name de Obj seulement s'il a déjà été créé (sinon personne n'y est connecté)"""
+    Existing = Obj.__dict__.get(Name)
+    if Existing is not None:
+        Existing.Fire(*args, **kwargs)

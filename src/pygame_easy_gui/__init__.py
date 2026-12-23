@@ -6,7 +6,7 @@ USAGE : from pygame_easy_gui import Application, ScreenGui, Frame, TextButton, U
 from .datatypes import (Color3, Udim, Udim2, Vector2, ColorSequence, ColorSequenceKeypoint,
                         NumberSequence, NumberSequenceKeypoint, IntValue)
 from .core import (Application, AttributeMixin, Connect, Connection, EventManager, GuiObject,
-                   OnEvent, Signal)
+                   OnEvent, Signal, LazySignal, FireLazy)
 from .components import (UIComponent, UIPadding, UICorner, UIStroke, UIGradient, UIListLayout, UIGridLayout,
                          UISizeConstraint, UITextSizeConstraint)
 from .widgets import (Frame, ScrollingFrame, ScreenGui, TextLabel, ImageLabel, ButtonMixin, TextButton,
@@ -17,7 +17,7 @@ from .services import (CollectionService, TweenService, TweenInfo, Tween, TimeSe
 __all__ = [
     "Color3", "Udim", "Udim2", "Vector2", "ColorSequence", "ColorSequenceKeypoint",
     "NumberSequence", "NumberSequenceKeypoint", "IntValue",
-    "Application", "GuiObject", "Signal", "Connection", "Connect", "OnEvent",
+    "Application", "GuiObject", "Signal", "LazySignal", "FireLazy", "Connection", "Connect", "OnEvent",
     "EventManager", "AttributeMixin",
     "UIComponent", "UIPadding", "UICorner", "UIStroke", "UIGradient", "UIListLayout", "UIGridLayout",
     "UISizeConstraint", "UITextSizeConstraint",

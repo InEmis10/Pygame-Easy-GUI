@@ -13,6 +13,8 @@ Des interfaces **pygame** à la manière de Roblox : positions en `Udim2` (éche
 
 Nécessite **Python 3.10+** et **pygame-ce 2.5+**.
 
+📖 **Documentation complète : [docs/](docs/README.md)** (widgets, événements, services, architecture, recettes, dépannage).
+
 ## Installation
 
 Dans le projet qui utilise la lib (un tool, un jeu...), avec son environnement virtuel activé :

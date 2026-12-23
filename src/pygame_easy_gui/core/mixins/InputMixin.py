@@ -1,5 +1,5 @@
 import pygame
-from pygame_easy_gui.core.Signal import Signal
+from pygame_easy_gui.core.Signal import LazySignal
 
 
 class InputMixin:
@@ -10,14 +10,16 @@ class InputMixin:
     """
     _CanFocus = False
 
+    # Signaux créés au premier accès (voir LazySignal)
+    MouseEnter = LazySignal()
+    MouseLeave = LazySignal()
+    MouseMoved = LazySignal()   # (X, Y)
+    MouseWheel = LazySignal()   # (X, Y) : Y > 0 = molette vers le haut
+    InputBegan = LazySignal()   # (pygame.Event)
+    InputEnded = LazySignal()   # (pygame.Event)
+
     def __init__(self, **kwargs):
         super().__init__(**kwargs)
-        self.MouseEnter = Signal()
-        self.MouseLeave = Signal()
-        self.MouseMoved = Signal()   # (X, Y)
-        self.MouseWheel = Signal()   # (X, Y) : Y > 0 = molette vers le haut
-        self.InputBegan = Signal()   # (pygame.Event)
-        self.InputEnded = Signal()   # (pygame.Event)
 
         self._Hovering = False
         self._Pressed = False

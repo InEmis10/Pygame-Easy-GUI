@@ -1,5 +1,5 @@
 from pygame_easy_gui.utils.ArgumentVerifier import Verify, ArgumentVerifier, ANY
-from pygame_easy_gui.core.Signal import Signal
+from pygame_easy_gui.core.Signal import Signal, LazySignal, FireLazy
 
 
 class AttributeMixin:
@@ -10,11 +10,12 @@ class AttributeMixin:
         Obj.SetAttribute("Health", None)     # supprime l'attribut (comme nil dans Roblox)
     """
 
+    AttributeChanged = LazySignal()     # Fire(Name) à chaque modification d'un attribut
+
     def __init__(self, **kwargs):
         super().__init__(**kwargs)
         self._Attributes : dict[str, object] = {}
         self._AttributeSignals : dict[str, Signal] = {}
-        self.AttributeChanged = Signal()     # Fire(Name) à chaque modification d'un attribut
 
     @Verify(ArgumentVerifier([str, ANY], 2))
     def SetAttribute(self, Name : str, Value):
@@ -51,6 +52,6 @@ class AttributeMixin:
         return self._AttributeSignals[Name]
 
     def _FireAttributeChanged(self, Name : str):
-        self.AttributeChanged.Fire(Name)
+        FireLazy(self, "AttributeChanged", Name)
         if Name in self._AttributeSignals:
             self._AttributeSignals[Name].Fire()

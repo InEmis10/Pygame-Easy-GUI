@@ -1,6 +1,6 @@
 from pygame_easy_gui.core.GuiObject import GuiObject
 from pygame_easy_gui.datatypes.Vector2 import Vector2
-from pygame_easy_gui.core.Signal import Signal
+from pygame_easy_gui.core.Signal import LazySignal, FireLazy
 from pygame_easy_gui.components.UITextSizeConstraint import UITextSizeConstraint
 from pygame_easy_gui.render import Text as TextRender
 from pygame_easy_gui.render import Display
@@ -8,9 +8,10 @@ import pygame
 
 
 class TextLabel(GuiObject):
+    TextChanged = LazySignal()   # (NouveauTexte)
+
     def __init__(self):
         super().__init__()
-        self.TextChanged = Signal()   # (NouveauTexte)
         self._Text = ""
 
         self.Name = "TextLabel"
@@ -40,7 +41,7 @@ class TextLabel(GuiObject):
         if Value == self._Text:
             return
         self._Text = Value
-        self.TextChanged.Fire(Value)
+        FireLazy(self, "TextChanged", Value)
 
     def _GetFont(self, Size : int | None = None) -> pygame.font.Font:
         return TextRender.GetFont(self.FontName, Size or self.TextSize)

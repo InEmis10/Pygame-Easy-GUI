@@ -1,5 +1,6 @@
 import pygame
 from pygame_easy_gui.core.GuiObject import GuiObject
+from pygame_easy_gui.core.Signal import FireLazy
 
 MOUSE_BUTTONS = (1, 2, 3)   # gauche, milieu, droit (4+ = ancienne molette pygame, ignorés)
 
@@ -88,7 +89,7 @@ class EventManager:
             if not _IsShown(Obj, self.Root):
                 self._Hovered.remove(Obj)
                 Obj._Hovering = False
-                Obj.MouseLeave.Fire()
+                FireLazy(Obj, "MouseLeave")
         for Button, Obj in list(self._Pressed.items()):
             if not _IsShown(Obj, self.Root):
                 del self._Pressed[Button]
@@ -103,11 +104,11 @@ class EventManager:
         for Obj in self._Hovered:
             if Obj not in Chain:
                 Obj._Hovering = False
-                Obj.MouseLeave.Fire()
+                FireLazy(Obj, "MouseLeave")
         for Obj in reversed(Chain):
             if Obj not in self._Hovered:
                 Obj._Hovering = True
-                Obj.MouseEnter.Fire()
+                FireLazy(Obj, "MouseEnter")
         self._Hovered = Chain
 
     def Update(self, Events: list, MouseBlocked : bool = False) -> list:
@@ -132,7 +133,7 @@ class EventManager:
             for Obj in list(self._Pressed.values()):
                 Obj._OnMouseDrag(Pos)
             if Target is not None:
-                Target.MouseMoved.Fire(int(Pos.x), int(Pos.y))
+                FireLazy(Target, "MouseMoved", int(Pos.x), int(Pos.y))
             return Target is not None or bool(self._Pressed)
 
         if Type == pygame.MOUSEBUTTONDOWN and Event.button in MOUSE_BUTTONS:
@@ -145,7 +146,7 @@ class EventManager:
             self._Pressed[Event.button] = Hit
             if Event.button == 1:
                 Hit._Pressed = True
-            Hit.InputBegan.Fire(Event)
+            FireLazy(Hit, "InputBegan", Event)
             Hit._OnMouseDown(Event.button, Pos)
             return True
 
@@ -156,14 +157,14 @@ class EventManager:
             if Pressed is not None:
                 if Event.button == 1:
                     Pressed._Pressed = False
-                Pressed.InputEnded.Fire(Event)
+                FireLazy(Pressed, "InputEnded", Event)
                 Pressed._OnMouseUp(Event.button, Pos, Hit is Pressed)
             return Pressed is not None or Hit is not None
 
         if Type == pygame.MOUSEWHEEL:
             if Target is None:
                 return False
-            Target.MouseWheel.Fire(Event.x, Event.y)
+            FireLazy(Target, "MouseWheel", Event.x, Event.y)
             # La molette remonte jusqu'au premier parent qui l'utilise (ex: ScrollingFrame)
             Current = Target
             while Current is not None:

@@ -1,6 +1,6 @@
 from pygame_easy_gui.datatypes.Udim import Udim2
 from pygame_easy_gui.datatypes.Vector2 import Vector2
-from pygame_easy_gui.core.Signal import Signal
+from pygame_easy_gui.core.Signal import Signal, LazySignal
 import pygame
 
 from pygame_easy_gui.core.mixins.AttributeMixin import AttributeMixin
@@ -27,12 +27,12 @@ class GuiObject(AttributeMixin, TagMixin, InputMixin):
     _Parent = None
     _LastDrawRect : pygame.Rect | None = None   # zone de l'écran dessinée au dernier rendu
     _BoundsCache : pygame.Rect | None = None    # résultat de _GetDrawBounds tant que rien ne change
+    _ChangedSignal = LazySignal()               # (NomDeLaPropriété), créé au premier accès à Changed
 
     def __init__(self, **kwargs):
         super().__init__(**kwargs)
 
         self._PropertySignals : dict[str, Signal] = {}
-        self._ChangedSignal = Signal()   # (NomDeLaPropriété)
 
         self.Name = "GuiObject"
         self._Parent : "GuiObject | None" = None
@@ -94,7 +94,8 @@ class GuiObject(AttributeMixin, TagMixin, InputMixin):
         if Signals is None:   # pendant __init__
             return
         Specific = Signals.get(Name)
-        if Specific is None and not self._ChangedSignal._Connections:
+        ChangedSignal = self.__dict__.get("_ChangedSignal")   # None tant que personne n'a accédé à Changed
+        if Specific is None and (ChangedSignal is None or not ChangedSignal._Connections):
             return
         # Un setter peut ignorer la valeur (ex: Text = 5 alors que Text vaut déjà "5")
         New = getattr(self, Name, _MISSING)
@@ -102,7 +103,8 @@ class GuiObject(AttributeMixin, TagMixin, InputMixin):
             return
         if Specific is not None:
             Specific.Fire()
-        self._ChangedSignal.Fire(Name)
+        if ChangedSignal is not None:
+            ChangedSignal.Fire(Name)
 
     # Les propriétés de layout marquent l'objet dirty à chaque assignation
     @property

@@ -1,5 +1,5 @@
 import pygame
-from pygame_easy_gui.core.Signal import Signal
+from pygame_easy_gui.core.Signal import LazySignal, FireLazy
 
 
 class ButtonMixin:
@@ -11,15 +11,17 @@ class ButtonMixin:
     # Le survol / l'appui change la couleur ou l'image : la zone du bouton est redessinée
     _RenderAttributes = frozenset({"_Hovering", "_Pressed"})
 
+    # Signaux créés au premier accès (voir LazySignal)
+    MouseButton1Click = LazySignal()
+    MouseButton1Down = LazySignal()
+    MouseButton1Up = LazySignal()
+    MouseButton2Click = LazySignal()
+    MouseButton2Down = LazySignal()
+    MouseButton2Up = LazySignal()
+    Activated = LazySignal()
+
     def __init__(self):
         super().__init__()
-        self.MouseButton1Click = Signal()
-        self.MouseButton1Down = Signal()
-        self.MouseButton1Up = Signal()
-        self.MouseButton2Click = Signal()
-        self.MouseButton2Down = Signal()
-        self.MouseButton2Up = Signal()
-        self.Activated = Signal()
 
         self.AutoButtonColor = True
         self.Active = True
@@ -36,17 +38,17 @@ class ButtonMixin:
 
     def _OnMouseDown(self, Button : int, Pos : pygame.Vector2):
         if Button == 1:
-            self.MouseButton1Down.Fire()
+            FireLazy(self, "MouseButton1Down")
         elif Button == 3:
-            self.MouseButton2Down.Fire()
+            FireLazy(self, "MouseButton2Down")
 
     def _OnMouseUp(self, Button : int, Pos : pygame.Vector2, IsOver : bool):
         if Button == 1:
-            self.MouseButton1Up.Fire()
+            FireLazy(self, "MouseButton1Up")
             if IsOver:
-                self.MouseButton1Click.Fire()
-                self.Activated.Fire()
+                FireLazy(self, "MouseButton1Click")
+                FireLazy(self, "Activated")
         elif Button == 3:
-            self.MouseButton2Up.Fire()
+            FireLazy(self, "MouseButton2Up")
             if IsOver:
-                self.MouseButton2Click.Fire()
+                FireLazy(self, "MouseButton2Click")
